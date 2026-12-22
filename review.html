@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>作品复盘 · Yoyo</title>
+  <style>
+    body {
+      margin: 5vh auto;
+      max-width: 1000px;
+      padding: 0 5%;
+      background: #f6f5fa;
+      color: #2c2542;
+      font: 16px/1.6 system-ui;
+    }
+    a {
+      color: #5935a6;
+    }
+    article,
+    form {
+      padding: 22px;
+      border-radius: 18px;
+      background: white;
+      margin: 16px 0;
+    }
+    form,
+    .fields {
+      display: grid;
+      gap: 14px;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    }
+    input,
+    select,
+    button {
+      box-sizing: border-box;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc5dd;
+      width: 100%;
+      font: inherit;
+    }
+    button {
+      width: auto;
+      cursor: pointer;
+      color: white;
+      background: #523298;
+      align-self: end;
+    }
+    .wide {
+      grid-column: 1/-1;
+    }
+    h1,
+    h3 {
+      margin: 6px 0;
+    }
+    p {
+      color: #635976;
+      overflow-wrap: anywhere;
+    }
+    small {
+      color: #655884;
+    }
+    b {
+      display: block;
+      font-size: 23px;
+    }
+    article button {
+      background: #efeafa;
+      color: #513481;
+    }
+    label {
+      display: block;
+    }
+    header {
+      background: #ddd2ff;
+      padding: 22px;
+      border-radius: 20px;
+      margin: 20px 0;
+    }
+  </style>
+  <a href="index.html">返回创作看板</a>
+  <header>
+    <small>YOYO / POST REVIEW</small>
+    <h1>这次，大家为什么收藏？</h1>
+    先选平台和发布后的观察时间，再录入自己的后台数据。只比较相同条件的作品。
+  </header>
+  <div class="fields">
+    <label
+      >平台<select id="platform">
+        <option>小红书</option>
+        <option>Instagram Reels</option>
+        <option>抖音</option>
+      </select></label
+    ><label
+      >发布后<select id="hours">
+        <option value="24">24 小时</option>
+        <option value="72">72 小时</option>
+        <option value="168">7 天</option>
+      </select></label
+    >
+  </div>
+  <form id="entry">
+    <label class="wide"
+      >标题和开头<input
+        required
+        name="title"
+        placeholder="例如：周末散步，用面包袋的影子开场" /></label
+    ><label>播放量<input required type="number" name="views" min="1" /></label
+    ><label>点赞<input type="number" name="likes" min="0" /></label
+    ><label>收藏<input type="number" name="saves" min="0" /></label
+    ><label>分享<input type="number" name="shares" min="0" /></label
+    ><label class="wide"
+      >下次只改变什么？<input
+        name="note"
+        placeholder="例如：保留同一场景，下一条先放成片" /></label
+    ><button>保存这次观察</button>
+  </form>
+  <h2 id="count"></h2>
+  <p>
+    每项比率 = 对应次数 ÷ 播放量 × 100%。缺失值显示为 —。记录只保存在本浏览器。
+  </p>
+  <section id="results"></section>
+  <script src="metrics.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let rows = JSON.parse(localStorage.yoyoReviews || "[]");
+    function draw() {
+      const group = comparable(rows, $("platform").value, $("hours").value);
+      $("count").textContent = "同组作品 · " + group.length;
+      $("results").replaceChildren();
+      for (const r of group) {
+        let card = document.createElement("article");
+        let heading = document.createElement("h3");
+        heading.textContent = r.title;
+        card.append(heading);
+        let grid = document.createElement("div");
+        grid.className = "fields";
+        for (const [key, label] of Object.entries({
+          views: "播放",
+          likes: "点赞率",
+          saves: "收藏率",
+          shares: "分享率",
+        })) {
+          let cell = document.createElement("div"),
+            v = document.createElement("b");
+          cell.textContent = label;
+          let pct = rate(r[key], r.views);
+          v.textContent =
+            key === "views"
+              ? r.views
+              : pct === null
+                ? "—"
+                : pct.toFixed(2) + "%";
+          cell.append(v);
+          grid.append(cell);
+        }
+        card.append(grid);
+        let n = document.createElement("p");
+        n.textContent = r.note;
+        card.append(n);
+        let del = document.createElement("button");
+        del.textContent = "移除记录";
+        del.onclick = () => {
+          if (confirm("移除这条复盘记录？")) {
+            rows = rows.filter((x) => x !== r);
+            save();
+          }
+        };
+        card.append(del);
+        $("results").append(card);
+      }
+    }
+    function save() {
+      localStorage.yoyoReviews = JSON.stringify(rows);
+      draw();
+    }
+    $("entry").onsubmit = (e) => {
+      e.preventDefault();
+      rows.unshift({
+        ...Object.fromEntries(new FormData(e.target)),
+        platform: $("platform").value,
+        hours: $("hours").value,
+      });
+      save();
+      e.target.reset();
+    };
+    $("platform").onchange = $("hours").onchange = draw;
+    draw();
+  </script>
+</html>
