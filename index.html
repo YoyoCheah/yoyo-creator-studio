@@ -540,6 +540,63 @@
         overflow: auto;
       }
     }
+    #tabs .tab4,
+    #tabs .tab5 {
+      padding: 9px 13px;
+      border: 1px solid #cdb9fb;
+      background: #ece4ff;
+      color: #553099;
+    }
+    #tabs .tab5 {
+      border-color: #f2ca87;
+      background: #fff0cf;
+      color: #80490d;
+    }
+    #tabs .tab4.on {
+      background: #633bb6;
+      color: white;
+    }
+    #tabs .tab5.on {
+      background: #874510;
+      color: white;
+    }
+    #tabs button {
+      padding: 9px 11px;
+    }
+    .brand {
+      margin-top: 16px;
+      border-color: #d7c9f8;
+    }
+    .brand details {
+      padding: 13px;
+      background: #f9f7ff;
+    }
+    .brand .raw {
+      margin-top: 14px;
+    }
+    .cue {
+      display: grid;
+      grid-template-columns: 85px 1fr 1fr;
+      gap: 10px;
+      padding: 12px 0;
+      border-top: 1px solid #eeeaf5;
+    }
+    .cue b {
+      color: #53358b;
+    }
+    @media (max-width: 760px) {
+      .cue {
+        grid-template-columns: 72px 1fr;
+      }
+      .cue small:last-child {
+        grid-column: 2;
+      }
+      #tabs .tab4,
+      #tabs .tab5 {
+        order: -1;
+        flex: 1 0 40%;
+      }
+    }
   </style>
   <header>
     <nav>
@@ -1069,7 +1126,7 @@
           .map((x, i) =>
             !match(x)
               ? ""
-              : `<article>${item(x)}<p>${esc(x.lines[0])}</p><div class=row><button onclick="previewItem(library[${i}])">查看</button><button onclick="scheduleItem(library[${i}])">排期</button><button aria-label="取消收藏" class=star onclick="toggle(library[${i}])">★</button></div></article>`,
+              : `<article>${item(x)}<p>${esc(x.lines[0])}</p><div class=row><button onclick="goContent(library[${i}])">查看</button><button onclick="scheduleItem(library[${i}])">排期</button><button aria-label="取消收藏" class=star onclick="toggle(library[${i}])">★</button></div></article>`,
           )
           .join("") +
         "</div>" +
@@ -1128,7 +1185,7 @@
       };
       f.querySelector("#readIt").onclick = () => {
         modal.close();
-        previewItem(x);
+        goContent(x);
       };
       if (i >= 0)
         f.querySelector("#del").onclick = () => {
@@ -1314,7 +1371,7 @@
       tabs.innerHTML = [0, 6, 1, 2, 3, 4, 5]
         .map(
           (i) =>
-            `<button class="${i === n ? "on" : ""}" onclick="render(${i})">${names[i]}</button>`,
+            `<button class="tab${i} ${i === n ? "on" : ""}" onclick="render(${i})">${i === 4 ? "▦　" : i === 5 ? "★　" : ""}${names[i]}</button>`,
         )
         .join("");
       let intro =
@@ -1439,9 +1496,9 @@
 <div>${
         writing
           ? `<article><h3>这次想拍什么？</h3><form id=scriptForm><input name=heading placeholder="标题（可选）" maxlength=90 value="${esc(tmp.heading || "")}"><select name=category aria-label="分类">${topics.map((t, i) => `<option value="${i}" ${+tmp.category === i ? "selected" : ""}>${i ? t : "选择分类（可选）"}</option>`).join("")}</select><textarea required name=body rows=10 placeholder="把完整脚本贴在这里。可以保留对白、旁白和动作提示。">${esc(tmp.body || "")}</textarea><textarea rows=2 name=brief placeholder="拍摄条件（可选），例如一个人、手机拍、傍晚的咖啡店、30 秒">${esc(tmp.brief || "")}</textarea><p>仅保存在当前浏览器。精修需要外部助手。</p><button class=dark>保存原稿</button></form></article>`
-          : `<article><div class=row><span class=tag>${topics[d.topic] || "我的脚本"}</span><button onclick="reviseDraft()">另存修改版</button></div><h2>${esc(d.title)}</h2><div class=raw>${esc(d.body)}</div><p class=raw>${esc(d.brief)}</p></article>${
+          : `<article><div class=row><span class=tag>${topics[d.topic] || "我的脚本"}</span><button onclick="reviseDraft()">另存修改版</button></div><h2>${esc(d.title)}</h2>${d.plan ? "<details><summary>查看保留的原稿</summary>" : ""}<div class=raw>${esc(d.body)}</div>${d.plan ? "</details>" : ""}<p class=raw>${esc(d.brief)}</p></article>${
               d.plan
-                ? `<div class=row><h2>逐句拍摄方案</h2><button onclick="toggle(projectItem(currentDraft()))">${fav(projectItem(d)) ? "★ 已收藏" : "☆ 收藏方案"}</button><button onclick="scheduleItem(projectItem(currentDraft()))">排进日历</button></div><p>${esc(d.plan.overview)}</p>${d.plan.rows
+                ? `<div class=row><h2>逐句拍摄方案</h2><button onclick="toggle(projectItem(currentDraft()))">${fav(projectItem(d)) ? "★ 已收藏" : "☆ 收藏方案"}</button><button onclick="scheduleItem(projectItem(currentDraft()))">排进日历</button></div><p>${esc(d.plan.overview)}</p>${reviewTools(d)}${d.plan.rows
                     .map(
                       (z) =>
                         `<article class=shot><small>${esc(z.time)}</small><h3>${esc(z.line)}</h3>${shotLines(
@@ -1548,6 +1605,53 @@
       "sound",
       "cut",
     ];
+    function saveTextFile(name, body) {
+      let a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob(["\ufeff", body], { type: "text/plain;charset=utf-8" }),
+      );
+      a.download = name;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+    }
+    function goContent(x) {
+      if (x.id.startsWith("director")) {
+        let d = drafts.find((v) => "director" + v.id === x.id);
+        if (d) {
+          openDraft(d.id);
+          window.scrollTo(0, 0);
+          return;
+        }
+      }
+      if (x.url && /^https?:\/\//.test(x.url)) {
+        window.open(x.url, "_blank", "noopener");
+        return;
+      }
+      if (/^s\d+$/.test(x.id)) {
+        let i = Number(x.id.slice(1));
+        if (scripts[i]?.[1] === x.t) {
+          topic = 0;
+          render(2);
+          show(i);
+          return;
+        }
+      }
+      previewItem(x);
+    }
+
+    function exportBrief() {
+      const d = currentDraft();
+      const text = [
+        d.title,
+        d.brief,
+        ...d.plan.rows.flatMap((z) => [z.time, z.voice, z.shot, z.scene, ""]),
+        d.plan.rights,
+      ].join("\n");
+      saveTextFile("review.txt", text);
+    }
+    function reviewTools(d) {
+      return '<button onclick="exportBrief()">下载品牌审核稿</button>';
+    }
     if (navigator.modelContext?.registerTool) {
       const register = (name, description, properties, fn) =>
         navigator.modelContext.registerTool({
