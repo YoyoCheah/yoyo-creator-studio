@@ -446,6 +446,35 @@
         padding-top: 33px;
       }
     }
+    #filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    #filters:empty {
+      display: none;
+    }
+    #filters button {
+      font-size: 14px;
+      border-radius: 40px;
+      background: white;
+      padding: 6px 13px;
+      border: 1px solid #e1dfea;
+    }
+    #filters button.on {
+      background: #33284f;
+      color: white;
+      border-color: #33284f;
+    }
+    #filters b {
+      font-size: 14px;
+      margin-right: 5px;
+    }
+    #filters + section > h2:first-child {
+      margin-top: 0;
+    }
   </style>
   <header>
     <nav>
@@ -455,6 +484,7 @@
   </header>
   <main>
     <div id="tabs"></div>
+    <div id="filters" role="group" aria-label="按拍摄主题筛选"></div>
     <section id="view"></section>
     <footer>Yoyo Creator Studio · Malaysia</footer>
   </main>
@@ -875,13 +905,70 @@
         lines: [r[0], r[3]],
       };
     }
+    const topics = [
+      "全部",
+      "女大日常",
+      "学生校园",
+      "氛围感",
+      "姐妹出游",
+      "穿搭美妆",
+      "美食探店",
+      "搞笑短剧",
+      "实习",
+    ];
+    const tags = {
+      s0: [8],
+      s1: [8],
+      s2: [1, 2],
+      s3: [1, 2],
+      s4: [2],
+      s5: [2, 7],
+      s6: [1, 2, 4, 7],
+      s7: [2, 7],
+      s8: [1, 2, 7],
+      s9: [7, 8],
+      s10: [1, 3, 6],
+      s11: [1, 4, 5, 7],
+      s12: [1, 3, 6],
+      s13: [1, 4, 6, 7],
+      s14: [1, 3, 4, 5],
+      v7719868939128555471: [2, 7],
+      v7720992400440804968: [1, 2, 4],
+      v7719787201564300907: [2, 7],
+      v7616614371889303913: [1, 4, 5],
+      v7642942815698739802: [4, 6],
+    };
+    let topic = 0;
+    const match = (x) => !topic || (tags[x.id] || x.tags || []).includes(topic);
+    const activeScripts = [10, 11, 12, 13, 14, 5, 6, 7, 8, 9];
+    function choose(i) {
+      topic = i;
+      render(page);
+    }
+    function filterRow(n) {
+      document.getElementById("filters").innerHTML =
+        n === 3
+          ? ""
+          : "<b>" +
+            (n >= 4 ? "筛选收藏" : "今天想拍什么？") +
+            "</b>" +
+            topics
+              .map(
+                (x, i) =>
+                  `<button aria-pressed="${topic === i}" class="${topic === i ? "on" : ""}" onclick="choose(${i})">${x}</button>`,
+              )
+              .join("");
+    }
+    const empty =
+      '<p>这个分类还没有内容。 <button onclick="choose(0)">查看全部</button></p>';
     function tiles(arr) {
       return (
         "<div class=grid>" +
         arr
-          .map(
-            (r, i) =>
-              `<article><div class=row><a target="_blank" rel="noopener" href="${source(r).url}">♥ ${r[4]}赞 · ${r[0]}</a><button class=star aria-label="收藏原帖" onclick="toggle(source(${arr === refs ? "refs" : "extra"}[${i}]))">${fav(source(r)) ? "★" : "☆"}</button></div><h3>${r[1]}</h3><p>${r[3]}</p><button onclick="show(${r[5] ?? i + 5})">看 Yoyo 的改编</button></article>`,
+          .map((r, i) =>
+            !match(source(r))
+              ? ""
+              : `<article><div class=row><a target="_blank" rel="noopener" href="${source(r).url}">♥ ${r[4]}赞 · ${r[0]}</a><button class=star aria-label="收藏原帖" onclick="toggle(source(${arr === refs ? "refs" : "extra"}[${i}]))">${fav(source(r)) ? "★" : "☆"}</button></div><h3>${r[1]}</h3><p>${r[3]}</p><button onclick="show(${r[5] ?? i + 5})">看 Yoyo 的改编</button></article>`,
           )
           .join("") +
         "</div>"
@@ -910,18 +997,21 @@
     function libraryView() {
       return (
         "<div class=row><h2>我的收藏夹 · " +
-        library.length +
+        library.filter(match).length +
         '</h2><button class=dark onclick="render(4)">去拍摄日历</button></div><p>原帖和脚本可分别收藏。收藏、笔记和排期保存在这个浏览器。</p><div class=grid>' +
         library
-          .map(
-            (x, i) =>
-              `<article>${item(x)}<p>${esc(x.lines[0])}</p><div class=row><button onclick="previewItem(library[${i}])">查看</button><button onclick="scheduleItem(library[${i}])">排期</button><button aria-label="取消收藏" class=star onclick="toggle(library[${i}])">★</button></div></article>`,
+          .map((x, i) =>
+            !match(x)
+              ? ""
+              : `<article>${item(x)}<p>${esc(x.lines[0])}</p><div class=row><button onclick="previewItem(library[${i}])">查看</button><button onclick="scheduleItem(library[${i}])">排期</button><button aria-label="取消收藏" class=star onclick="toggle(library[${i}])">★</button></div></article>`,
           )
           .join("") +
         "</div>" +
-        (!library.length
-          ? '<button onclick="render(2)">去挑喜欢的脚本</button>'
-          : "") +
+        (topic && !library.some(match)
+          ? empty
+          : !library.length
+            ? '<button onclick="render(2)">去挑喜欢的脚本</button>'
+            : "") +
         '<h2>随手记</h2><form class=row><input required maxlength=300 placeholder="记下一个开场白或链接"><button class=dark>保存笔记</button></form><div id=list></div>'
       );
     }
@@ -1011,7 +1101,7 @@
           bars +
           "</div></div>";
       }
-      return `<div class=row><h2>拍摄日历</h2><div class=row><button onclick="turn(-1)" aria-label="上个月">‹</button><b>${month.slice(0, 4)} 年 ${+month.slice(5, 7)} 月</b><button onclick="turn(1)" aria-label="下个月">›</button><button onclick="turn(0)">今天</button></div></div><p>把收藏拖到日期上，拉右边的 Ⅱ 延长天数。拖动色条可改期，点一下可选跨月日期或移除。</p><div class=planner><aside><b>我的收藏夹 · ${library.length}</b>${library.map((x, i) => '<button class=pick data-pick="' + i + '" onclick="scheduleItem(library[' + i + '])">' + item(x) + "</button>").join("") || "<p>在喜欢的原帖或脚本旁点 ☆，就能从这里拖进日历。</p>"}<button onclick="render(2)">挑选脚本</button></aside><div class=sheet><div class=dow>${Array.from("一二三四五六日", (x) => "<b>" + x + "</b>").join("")}</div>${html}</div></div>`;
+      return `<div class=row><h2>拍摄日历</h2><div class=row><button onclick="turn(-1)" aria-label="上个月">‹</button><b>${month.slice(0, 4)} 年 ${+month.slice(5, 7)} 月</b><button onclick="turn(1)" aria-label="下个月">›</button><button onclick="turn(0)">今天</button></div></div><p>把收藏拖到日期上，拉右边的 Ⅱ 延长天数。拖动色条可改期，点一下可选跨月日期或移除。</p><div class=planner><aside><b>我的收藏夹 · ${library.filter(match).length}</b>${library.map((x, i) => (!match(x) ? "" : '<button class=pick data-pick="' + i + '" onclick="scheduleItem(library[' + i + '])">' + item(x) + "</button>")).join("") || (topic ? empty : "<p>在喜欢的原帖或脚本旁点 ☆，就能从这里拖进日历。</p>")}<button onclick="render(2)">挑选脚本</button></aside><div class=sheet><div class=dow>${Array.from("一二三四五六日", (x) => "<b>" + x + "</b>").join("")}</div>${html}</div></div>`;
     }
     function hit(e) {
       return [...view.querySelectorAll("[data-date]")].find((d) => {
@@ -1087,6 +1177,8 @@
     document.addEventListener("pointercancel", drop);
 
     function cards(ids) {
+      ids = ids.filter((i) => match(snap(i)));
+      if (!ids.length) return empty;
       return (
         "<div class=grid>" +
         ids
@@ -1152,6 +1244,7 @@
     }
     function render(n) {
       page = n;
+      filterRow(n);
       tabs.innerHTML = names
         .map(
           (x, i) =>
@@ -1162,17 +1255,25 @@
         "<h2>本周高赞原帖</h2><p>2026 年 12 月 15–21 日 · 抖音单条 10 万赞以上，数字为 12 月 22 日查到的公开快照。</p>" +
         tiles(refs);
       let older = "<h2>往期高赞 · 姐妹出门</h2>" + tiles(extra);
+      if (!refs.some((r) => match(source(r)))) intro = "";
+      if (!extra.some((r) => match(source(r)))) older = "";
       view.innerHTML = [
-        cover.innerHTML +
-          '<div class=row><h2>周末、穿搭和一点点浪漫</h2><button onclick="render(2)">全部脚本</button></div>' +
-          cards([11, 12, 14]) +
-          intro +
-          older,
-        intro +
-          older +
+        topic
+          ? "<h2>" +
+            topics[topic] +
+            " · 原创脚本</h2>" +
+            cards(activeScripts) +
+            intro +
+            older
+          : cover.innerHTML +
+            '<div class=row><h2>周末、穿搭和一点点浪漫</h2><button onclick="render(2)">全部脚本</button></div>' +
+            cards([11, 12, 14]) +
+            intro +
+            older,
+        (intro + older || empty) +
           "<p>赞数属于原帖，创意改编未逐帧核实。小红书与 Instagram Reels 暂无本期能核实日期和高赞数的样本。</p>",
         "<h2>原创脚本</h2><p>点 ☆ 加入我的收藏夹，再拖到拍摄日历。</p>" +
-          cards([10, 11, 12, 13, 14, 5, 6, 7, 8, 9]),
+          cards(activeScripts),
         "<h2>剪映 / CapCut 实操</h2><p>按参考选题设计的原创剪法。功能名称随版本变化，音效可在「音频」中搜索。</p>" +
           edits
             .slice(5)
@@ -1191,7 +1292,7 @@
         n === 4 ? calendar() : "",
         n === 5 ? libraryView() : "",
       ][n];
-      if (n === 0 && fav(snap(10)))
+      if (n === 0 && !topic && fav(snap(10)))
         document.getElementById("heroStar").textContent = "★ 已收藏";
       if (n === 5) {
         view.querySelector("form").onsubmit = (e) => {
