@@ -257,6 +257,195 @@
         font-size: 19px;
       }
     }
+    .planner {
+      display: grid;
+      grid-template-columns: 215px minmax(0, 1fr);
+      gap: 15px;
+      align-items: start;
+    }
+    .planner aside,
+    .sheet {
+      background: white;
+      border: 1px solid #dedbe9;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+    .planner aside {
+      padding: 15px;
+      max-height: 660px;
+      overflow: auto;
+    }
+    .pick {
+      display: block;
+      width: 100%;
+      text-align: left;
+      margin: 12px 0;
+      font-size: 14px;
+      padding: 12px;
+    }
+    .pick small,
+    article small {
+      display: block;
+      font-weight: 400;
+    }
+    .pick,
+    .bar,
+    .bar i {
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .week,
+    .dow,
+    .bars {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+    .week {
+      position: relative;
+      min-height: 106px;
+    }
+    .day {
+      grid-row: 1;
+      border-top: 1px solid #ebe8f3;
+      border-right: 1px solid #ebe8f3;
+      padding: 6px;
+      font-size: 14px;
+    }
+    .day b {
+      display: inline-grid;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      font-weight: 500;
+    }
+    .today b {
+      background: #7044cd;
+      color: white;
+      border-radius: 50%;
+    }
+    .muted {
+      color: #ada8bc;
+      background: #faf9fd;
+    }
+    .dow {
+      text-align: center;
+      padding: 13px 0;
+      color: #62597a;
+      font-size: 14px;
+    }
+    .bars {
+      grid-column: 1/-1;
+      grid-row: 1;
+      z-index: 1;
+      pointer-events: none;
+      padding: 38px 0 6px;
+      gap: 4px 0;
+      align-content: start;
+    }
+    .bar {
+      width: calc(100% - 4px);
+      overflow: hidden;
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      min-width: 0;
+      margin: 0 2px;
+      border-radius: 7px;
+      padding: 0 0 0 7px;
+      height: 30px;
+      font-size: 14px;
+      background: #e3d8ff;
+      color: #502f92;
+    }
+    .bar span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .bar i {
+      font-style: normal;
+      cursor: ew-resize;
+      padding: 3px 6px;
+    }
+    .tone1 {
+      background: #d2f2e4;
+      color: #215b48;
+    }
+    .tone2 {
+      background: #ffe4ce;
+      color: #8e4816;
+    }
+    .tone3 {
+      background: #dbeaff;
+      color: #2e4980;
+    }
+    .over {
+      background: #e5dbff;
+    }
+    .ghost {
+      position: fixed;
+      z-index: 99;
+      pointer-events: none;
+      padding: 7px 12px;
+      background: #312453;
+      color: white;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+    .star {
+      touch-action: manipulation;
+    }
+    #list article {
+      margin: 10px 0;
+    }
+    #list button {
+      margin: 5px;
+    }
+    .hero h1 {
+      max-width: 62%;
+    }
+    @media (max-width: 850px) {
+      .planner {
+        grid-template-columns: 1fr;
+      }
+      .planner aside {
+        display: flex;
+        align-items: center;
+        max-height: none;
+        gap: 12px;
+        overflow-x: auto;
+      }
+      .planner aside > * {
+        flex: none;
+        max-width: 180px;
+      }
+      .pick {
+        margin: 0;
+      }
+      .week {
+        min-height: 80px;
+      }
+      .day {
+        padding: 3px;
+      }
+      .bar {
+        padding-left: 3px;
+        font-size: 12px;
+      }
+      .bar i {
+        padding: 5px 3px;
+      }
+      .hero h1 {
+        max-width: 85%;
+      }
+      .bars {
+        padding-top: 33px;
+      }
+    }
   </style>
   <header>
     <nav>
@@ -272,10 +461,11 @@
   <dialog id="modal"></dialog>
   <template id="cover"
     ><div class="hero">
-      <small>原创短剧　 /　 18 秒</small>
-      <h1>「等下你先讲啊」<br />诶？你们人呢？</h1>
-      <p>轮到我们组 present，一回头，三个队友都在帮我按电脑。</p>
-      <button class="dark" onclick="show(5)">看这条怎么拍</button>
+      <small>女大日常　 /　 雨天氛围感</small>
+      <h1>雨停了，我的冰也化完了</h1>
+      <p>本来只是进来避一下雨。坐着坐着，就不想走了。</p>
+      <button class="dark" onclick="show(10)">查看分镜</button>
+      <button id="heroStar" onclick="toggle(snap(10))">☆ 收藏</button>
       <svg viewBox="0 0 360 260" aria-hidden="true">
         <defs>
           <pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse">
@@ -525,12 +715,12 @@
       "7720443382446977897",
     ];
     const names = [
-        "本周精选",
+        "今日灵感",
         "三平台观察",
         "原创脚本",
         "剪辑与音乐",
         "拍摄日历",
-        "灵感库",
+        "我的收藏夹",
       ],
       link = (i) =>
         '<a target="_blank" rel="noopener" href="https://www.douyin.com/video/' +
@@ -543,22 +733,370 @@
         "</a>",
       music =
         '<h2>配乐来源</h2><article><b>Kevin MacLeod</b><p><a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037" target="_blank">Carefree</a>　校园日常与轻快演示<br><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011" target="_blank">Monkeys Spinning Monkeys</a>　反差与尴尬停顿</p>以上是选曲建议，未核实原帖用曲。下载时核对曲页许可，按要求标注作者、作品、来源、许可链接和改动，保留授权记录。带货、广告、跨平台发布前分别确认地域、期限、投放及音效授权。剪映与 CapCut 素材权限可能不同，商用标记也有平台限制。<a target="_blank" href="https://www.capcut.com/clause/material-license-agreement">查看 CapCut 素材条款</a></article>';
+    scripts.push(
+      [
+        "雨天独处",
+        "雨停了，我的冰也化完了",
+        "一个人坐在 kopitiam，看一场大雨从头下到尾。",
+        "0–3 秒｜杯壁水珠滑下来，切到屋檐滴雨。字幕「本来只是进来避一下雨。」",
+        "3–13 秒｜拍搅冰、起雾的眼镜和路面倒影。镜头固定，让一把彩色雨伞自己走进来。",
+        "13–19 秒｜喝最后一口，露出空杯。「雨停了。突然又没有很想走。」",
+      ],
+      [
+        "姐妹出门",
+        "说好随便穿，结果她也偷偷卷了头发",
+        "电梯门一开，两个说没打扮的人互相打量。",
+        "0–3 秒｜自己配音「随便穿啦，就吃个饭。」画面拍卷发棒被收进抽屉。",
+        "3–10 秒｜门开，镜头从两双鞋摇到两个人的头发。各自摸一下发尾。",
+        "10–15 秒｜朋友说「我这个自然卷。」切回卷发棒，停半秒。",
+      ],
+      [
+        "周末散步",
+        "去买个面包，顺便把傍晚带回家",
+        "金色的走廊、纸袋的影子，还有刚亮起来的街灯。",
+        "0–4 秒｜镜头朝下，跟着影子走三步，纸袋轻轻晃进画面。",
+        "4–14 秒｜从店里暖灯切到路边夕阳，再拍巴士玻璃上的倒影。每段都留一点风声。",
+        "14–20 秒｜回家掰开面包，切到窗外蓝调时刻。「其实楼下也蛮好逛的。」",
+      ],
+      [
+        "饭搭子",
+        "我们吃饭前都有个很忙的两分钟",
+        "一个挪杯子，一个举灯，最后两个人都忘了拍合照。",
+        "0–4 秒｜朋友伸手拿薯条，你把盘子轻轻转了半圈。「等下，光在这边。」",
+        "4–12 秒｜俯拍手机、餐具、杯子换位，插入两张成片。",
+        "12–18 秒｜切前置镜头，两个人嘴里都塞着东西。「好啦，这张最像我们。」",
+      ],
+      [
+        "生活碎片",
+        "本来想拍松弛感，风一直吹我刘海",
+        "同一个傍晚，前五秒是成片，后十秒是朋友眼里的我。",
+        "0–5 秒｜逆光走两步，慢放裙摆和树影。",
+        "5–12 秒｜用朋友拍的侧面视角，保留拨头发、追帽子和笑场的声音。",
+        "12–17 秒｜两个人蹲下来笑。「算了，这段也放进去。」",
+      ],
+    );
+    edits.push(
+      [
+        "雨声慢剪",
+        "剪映里把杯壁和屋檐两段裁到水滴落下的一刻，直接拼接。调节里略降高光，保留窗外细节。",
+        "开头搜 rain window，搅杯时用 ice clink。最后两秒只留店内原声。",
+        null,
+      ],
+      [
+        "姐妹变装",
+        "对齐两人摸发尾的动作，在动作中间分割，接一帧卷发棒特写再定格 0.5 秒。",
+        "门开用 ding，最后一句停掉 Monkeys Spinning Monkeys。",
+        null,
+      ],
+      [
+        "黄昏光影",
+        "把暖灯和太阳移到同一位置，叠化 0.3 秒。最后一段降低色温，保留真实的天色变化。",
+        "纸袋靠近镜头时搜 paper rustle，Carefree 在回家时淡出。",
+        null,
+      ],
+      [
+        "照片闪回",
+        "导入两张自摄照片各留 0.6 秒，画面缩放从 100% 到 105%，接前置原片。",
+        "照片出现时搜 camera shutter，最后一口保留现场笑声。",
+        null,
+      ],
+      [
+        "成片与花絮",
+        "前段用 60fps 素材，常规变速设为 0.5 倍。切到朋友视角恢复原速，关闭美颜。",
+        "第 5 秒切断配乐，搜 wind gust 轻叠在拨刘海动作上。",
+        null,
+      ],
+    );
+    const extra = [
+      [
+        "2026.03.13",
+        "姐妹变装日常",
+        "7616614371889303913",
+        "两人说好随便穿，却默契地打扮了。",
+        "21.8 万",
+        11,
+      ],
+      [
+        "2026.05.23",
+        "和朋友吃饭拍照",
+        "7642942815698739802",
+        "把拍照前手忙脚乱的过程也剪进去。",
+        "12.5 万",
+        13,
+      ],
+    ];
+    const esc = (x) =>
+      String(x)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    let library =
+      JSON.parse(localStorage.yoyoLibrary || "null") ||
+      saved.map((i) => snap(i));
+    let plans = JSON.parse(localStorage.yoyoPlans || "[]");
+    function snap(i) {
+      return {
+        id: "s" + i,
+        t: scripts[i][1],
+        lines: scripts[i].slice(3),
+        kind: scripts[i][0],
+        guide: edits[i].slice(0, 3),
+      };
+    }
+    function storeAll() {
+      localStorage.yoyoLibrary = JSON.stringify(library);
+      localStorage.yoyoPlans = JSON.stringify(plans);
+    }
+    storeAll();
+    function fav(x) {
+      return library.some((y) => y.id === x.id);
+    }
+    function toggle(x) {
+      library = fav(x) ? library.filter((y) => y.id !== x.id) : [x, ...library];
+      storeAll();
+      render(page);
+    }
+    function star(i) {
+      return (
+        '<button class=star aria-label="收藏或取消收藏" onclick="toggle(snap(' +
+        i +
+        '))">' +
+        (fav(snap(i)) ? "★" : "☆") +
+        "</button>"
+      );
+    }
+    function source(r) {
+      return {
+        id: "v" + r[2],
+        t: r[1],
+        kind: "抖音 · " + r[4] + "赞",
+        url: "https://www.douyin.com/video/" + r[2],
+        lines: [r[0], r[3]],
+      };
+    }
+    function tiles(arr) {
+      return (
+        "<div class=grid>" +
+        arr
+          .map(
+            (r, i) =>
+              `<article><div class=row><a target="_blank" rel="noopener" href="${source(r).url}">♥ ${r[4]}赞 · ${r[0]}</a><button class=star aria-label="收藏原帖" onclick="toggle(source(${arr === refs ? "refs" : "extra"}[${i}]))">${fav(source(r)) ? "★" : "☆"}</button></div><h3>${r[1]}</h3><p>${r[3]}</p><button onclick="show(${r[5] ?? i + 5})">看 Yoyo 的改编</button></article>`,
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    const today = new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Kuala_Lumpur",
+      }).format(new Date()),
+      iso = (d) => d.toISOString().slice(0, 10),
+      shift = (d, n) => iso(new Date(Date.parse(d) + n * 86400000));
+    let month = today.slice(0, 7) + "-01",
+      gesture = null;
+    function turn(n) {
+      month = n
+        ? iso(
+            new Date(
+              Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1 + n, 1),
+            ),
+          )
+        : today.slice(0, 7) + "-01";
+      render(4);
+    }
+    function item(x) {
+      return "<b>" + esc(x.t) + "</b><small>" + esc(x.kind) + "</small>";
+    }
+    function libraryView() {
+      return (
+        "<div class=row><h2>我的收藏夹 · " +
+        library.length +
+        '</h2><button class=dark onclick="render(4)">去拍摄日历</button></div><p>原帖和脚本可分别收藏。收藏、笔记和排期保存在这个浏览器。</p><div class=grid>' +
+        library
+          .map(
+            (x, i) =>
+              `<article>${item(x)}<p>${esc(x.lines[0])}</p><div class=row><button onclick="previewItem(library[${i}])">查看</button><button onclick="scheduleItem(library[${i}])">排期</button><button aria-label="取消收藏" class=star onclick="toggle(library[${i}])">★</button></div></article>`,
+          )
+          .join("") +
+        "</div>" +
+        (!library.length
+          ? '<button onclick="render(2)">去挑喜欢的脚本</button>'
+          : "") +
+        '<h2>随手记</h2><form class=row><input required maxlength=300 placeholder="记下一个开场白或链接"><button class=dark>保存笔记</button></form><div id=list></div>'
+      );
+    }
+    function previewItem(x) {
+      modal.innerHTML =
+        '<button onclick="modal.close()">关闭</button><h2>' +
+        esc(x.t) +
+        "</h2>" +
+        [...x.lines, ...(x.guide || [])]
+          .map((s) => "<p>" + esc(s) + "</p>")
+          .join("") +
+        (x.url
+          ? '<a target="_blank" rel="noopener" href="' +
+            esc(x.url) +
+            '">打开原帖</a>'
+          : "");
+      modal.showModal();
+    }
+    function commit() {
+      storeAll();
+      modal.close();
+      render(4);
+    }
+    function scheduleItem(x, i = -1, d = today) {
+      let q = plans[i] || { a: d, b: d };
+      modal.innerHTML =
+        '<div class=row><b>拍摄排期</b><button onclick="modal.close()">关闭</button></div><h2>' +
+        esc(x.t) +
+        '</h2><form><label>开始日期 <input required type=date value="' +
+        q.a +
+        '"></label><label>结束日期 <input required type=date value="' +
+        q.b +
+        '"></label><div class=row><button class=dark>保存排期</button><button type=button id=readIt>查看内容</button>' +
+        (i >= 0 ? "<button type=button id=del>移除排期</button>" : "") +
+        "</div></form>";
+      let f = modal.querySelector("form"),
+        [a, b] = f.querySelectorAll("input");
+      a.onchange = () => {
+        if (b.value < a.value) b.value = a.value;
+        b.min = a.value;
+      };
+      a.onchange();
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        plans[i < 0 ? plans.length : i] = { x, a: a.value, b: b.value };
+        month = a.value.slice(0, 7) + "-01";
+        commit();
+      };
+      f.querySelector("#readIt").onclick = () => {
+        modal.close();
+        previewItem(x);
+      };
+      if (i >= 0)
+        f.querySelector("#del").onclick = () => {
+          plans.splice(i, 1);
+          commit();
+        };
+      modal.showModal();
+    }
+    function calendar() {
+      let first = shift(month, -((new Date(month).getUTCDay() + 6) % 7)),
+        html = "";
+      for (let w = 0; w < 6; w++) {
+        let start = shift(first, w * 7),
+          end = shift(start, 6);
+        if (w > 3 && start.slice(0, 7) !== month.slice(0, 7)) break;
+        let rows = [],
+          bars = "";
+        plans.forEach((p, i) => {
+          if (p.a > end || p.b < start) return;
+          let a = p.a < start ? start : p.a,
+            b = p.b > end ? end : p.b,
+            l = rows.findIndex((v) => v < a);
+          if (l < 0) l = rows.length;
+          rows[l] = b;
+          let c = (Date.parse(a) - Date.parse(start)) / 86400000 + 1,
+            len = (Date.parse(b) - Date.parse(a)) / 86400000 + 1;
+          bars += `<button class="bar tone${i % 4}" data-move="${i}" style="grid-column:${c}/span ${len};grid-row:${l + 1}" title="${esc(p.x.t)} · ${p.a} 至 ${p.b}" onclick="scheduleItem(plans[${i}].x,${i})"><span>${esc(p.x.t)}</span>${b === p.b ? '<i data-end="' + i + '" title="拖动结束日期">Ⅱ</i>' : ""}</button>`;
+        });
+        html +=
+          "<div class=week>" +
+          Array.from({ length: 7 }, (_, k) => {
+            let d = shift(start, k);
+            return `<div style="grid-column:${k + 1}" data-date="${d}" class="day ${d.slice(0, 7) === month.slice(0, 7) ? "" : "muted"} ${d === today ? "today" : ""}"><b>${+d.slice(-2)}</b></div>`;
+          }).join("") +
+          "<div class=bars>" +
+          bars +
+          "</div></div>";
+      }
+      return `<div class=row><h2>拍摄日历</h2><div class=row><button onclick="turn(-1)" aria-label="上个月">‹</button><b>${month.slice(0, 4)} 年 ${+month.slice(5, 7)} 月</b><button onclick="turn(1)" aria-label="下个月">›</button><button onclick="turn(0)">今天</button></div></div><p>把收藏拖到日期上，拉右边的 Ⅱ 延长天数。拖动色条可改期，点一下可选跨月日期或移除。</p><div class=planner><aside><b>我的收藏夹 · ${library.length}</b>${library.map((x, i) => '<button class=pick data-pick="' + i + '" onclick="scheduleItem(library[' + i + '])">' + item(x) + "</button>").join("") || "<p>在喜欢的原帖或脚本旁点 ☆，就能从这里拖进日历。</p>"}<button onclick="render(2)">挑选脚本</button></aside><div class=sheet><div class=dow>${Array.from("一二三四五六日", (x) => "<b>" + x + "</b>").join("")}</div>${html}</div></div>`;
+    }
+    function hit(e) {
+      return [...view.querySelectorAll("[data-date]")].find((d) => {
+        let r = d.getBoundingClientRect();
+        return (
+          e.clientX >= r.left &&
+          e.clientX < r.right &&
+          e.clientY >= r.top &&
+          e.clientY < r.bottom
+        );
+      });
+    }
+    view.addEventListener("pointerdown", (e) => {
+      let t = e.target.closest("[data-end],[data-move],[data-pick]");
+      if (!t || e.button !== 0) return;
+      let z = t.dataset;
+      gesture = {
+        x: e.clientX,
+        y: e.clientY,
+        t,
+        z,
+        origin: hit(e)?.dataset.date,
+      };
+      t.setPointerCapture(e.pointerId);
+    });
+    function range(g, d) {
+      let z = g.z;
+      if (z.pick != null) return { x: library[+z.pick], a: d, b: d };
+      let p = plans[+(z.end ?? z.move)];
+      if (z.end != null) return { ...p, b: d < p.a ? p.a : d };
+      let diff = (Date.parse(d) - Date.parse(g.origin || p.a)) / 86400000;
+      return { ...p, a: shift(p.a, diff), b: shift(p.b, diff) };
+    }
+    document.addEventListener("pointermove", (e) => {
+      let g = gesture;
+      if (!g || (!g.active && Math.hypot(e.clientX - g.x, e.clientY - g.y) < 5))
+        return;
+      g.active = true;
+      let d = hit(e)?.dataset.date,
+        r = d && range(g, d);
+      view
+        .querySelectorAll("[data-date]")
+        .forEach((c) =>
+          c.classList.toggle(
+            "over",
+            !!r && c.dataset.date >= r.a && c.dataset.date <= r.b,
+          ),
+        );
+      if (!g.ghost) {
+        g.ghost = document.createElement("div");
+        g.ghost.className = "ghost";
+        document.body.append(g.ghost);
+      }
+      g.ghost.textContent = r
+        ? r.a.slice(5) + " 至 " + r.b.slice(5)
+        : "拖至日期";
+      g.ghost.style.left = Math.min(innerWidth - 155, e.clientX + 8) + "px";
+      g.ghost.style.top = e.clientY - 47 + "px";
+    });
+    function drop(e) {
+      let g = gesture;
+      gesture = null;
+      if (!g?.active) return;
+      g.ghost?.remove();
+      let d = hit(e)?.dataset.date;
+      if (d && e.type === "pointerup") {
+        plans[+(g.z.end ?? g.z.move ?? plans.length)] = range(g, d);
+        storeAll();
+      }
+      render(4);
+    }
+    document.addEventListener("pointerup", drop);
+    document.addEventListener("pointercancel", drop);
+
     function cards(ids) {
       return (
         "<div class=grid>" +
         ids
           .map(
             (i) =>
-              `<article><div class=row><span class=tag>${scripts[i][0]}</span><button class=star aria-label="收藏或取消收藏" onclick="save(${i})">${saved.includes(i) ? "★" : "☆"}</button></div><h3>${scripts[i][1]}</h3><p>${scripts[i][2]}</p><button onclick="show(${i})">打开脚本</button></article>`,
+              `<article><div class=row><span class=tag>${scripts[i][0]}</span>${star(i)}</div><h3>${scripts[i][1]}</h3><p>${scripts[i][2]}</p><button onclick="show(${i})">打开脚本</button></article>`,
           )
           .join("") +
         "</div>"
       );
-    }
-    function save(i) {
-      saved = saved.includes(i) ? saved.filter((x) => x !== i) : [...saved, i];
-      localStorage.yoyoSaved = JSON.stringify(saved);
-      render(page);
     }
     function edit(i) {
       let e = edits[i];
@@ -575,7 +1113,7 @@
             legacyLinks[i] +
             '">旧版参考</a>'
           : e[3] == null
-            ? "原创情景演绎"
+            ? "原创拍法"
             : "灵感原帖 · " + link(e[3]))
       );
     }
@@ -584,7 +1122,13 @@
       modal.innerHTML =
         "<div class=row><b>" +
         s[0] +
-        '</b><button onclick="modal.close()">关闭</button></div><h2>' +
+        '</b><button onclick="toggle(snap(' +
+        i +
+        "));this.textContent=fav(snap(" +
+        i +
+        '))?&quot;★ 已收藏&quot;:&quot;☆ 收藏&quot;">' +
+        (fav(snap(i)) ? "★ 已收藏" : "☆ 收藏") +
+        '</button><button onclick="modal.close()">关闭</button></div><h2>' +
         s[1] +
         "</h2>" +
         s
@@ -615,31 +1159,20 @@
         )
         .join("");
       let intro =
-        "<h2>本周高赞原帖</h2><p>2026 年 12 月 15–21 日 · 单条点赞 10 万以上。数字来自 12 月 22 日查到的公开页面快照，实际赞数会变化。</p><div class=grid>" +
-        refs
-          .map(
-            (r, i) =>
-              "<article>" +
-              link(i) +
-              "<h3>" +
-              r[1] +
-              "</h3><p>" +
-              r[3] +
-              '</p><button onclick="show(' +
-              (i + 5) +
-              ')">看 Yoyo 的改编</button></article>',
-          )
-          .join("") +
-        "</div>";
+        "<h2>本周高赞原帖</h2><p>2026 年 12 月 15–21 日 · 抖音单条 10 万赞以上，数字为 12 月 22 日查到的公开快照。</p>" +
+        tiles(refs);
+      let older = "<h2>往期高赞 · 姐妹出门</h2>" + tiles(extra);
       view.innerHTML = [
         cover.innerHTML +
+          '<div class=row><h2>周末、穿搭和一点点浪漫</h2><button onclick="render(2)">全部脚本</button></div>' +
+          cards([11, 12, 14]) +
           intro +
-          '<div class=row><h2>换个口味拍</h2><button onclick="render(2)">全部脚本</button></div>' +
-          cards([6, 7, 8]),
+          older,
         intro +
-          "<p>拍法取自标题和公开文案带来的灵感，未核实原片逐帧剪法。赞数只属于链接中的原帖。</p><h2>小红书与 Instagram Reels</h2><article>本期未找到同时能核实日期、原链和高赞数的相关样本，暂不收录。</article>",
-        "<h2>原创脚本 · 竖屏 9∶16</h2><p>拍摄前把示例换成自己的真实经历。点星号存入灵感库。</p>" +
-          cards([5, 6, 7, 8, 9]),
+          older +
+          "<p>赞数属于原帖，创意改编未逐帧核实。小红书与 Instagram Reels 暂无本期能核实日期和高赞数的样本。</p>",
+        "<h2>原创脚本</h2><p>点 ☆ 加入我的收藏夹，再拖到拍摄日历。</p>" +
+          cards([10, 11, 12, 13, 14, 5, 6, 7, 8, 9]),
         "<h2>剪映 / CapCut 实操</h2><p>按参考选题设计的原创剪法。功能名称随版本变化，音效可在「音频」中搜索。</p>" +
           edits
             .slice(5)
@@ -655,26 +1188,11 @@
             )
             .join("") +
           music,
-        "<h2>12 月 21–27 日 · 拍摄日历</h2><p>本周建议安排，勾选记录保存在此浏览器。</p>" +
-          [
-            "约朋友排练「下一组」，找一间能拍的空教室",
-            "拍教室正脸、回头和三只手按空格键",
-            "剪掉多余停顿，发小组短剧",
-            "拍朋友塞包前后两段，卡在同一拍",
-            "录倒数和群消息，存到跨年前发布",
-            "拍翻包反转，留一段拉链原声",
-            "对比哪条分享最多，挑一条评论接着拍",
-          ]
-            .map(
-              (x, i) =>
-                `<label><input type=checkbox ${localStorage["campus1221" + i] === "true" ? "checked" : ""} onchange="localStorage['campus1221${i}']=this.checked"><span>周${"一二三四五六日"[i]}　12/${21 + i}　${x}</span></label>`,
-            )
-            .join(""),
-        '<h2>我的灵感库</h2><p>收藏和笔记只保存在当前浏览器。</p><form class=row><input required maxlength=300 placeholder="记下一个开场白或链接"><button class=dark>加入灵感</button></form><div id=list></div><h2>星标脚本</h2>' +
-          (saved.length
-            ? cards(saved)
-            : '<button onclick="render(2)">去收藏脚本</button>'),
+        n === 4 ? calendar() : "",
+        n === 5 ? libraryView() : "",
       ][n];
+      if (n === 0 && fav(snap(10)))
+        document.getElementById("heroStar").textContent = "★ 已收藏";
       if (n === 5) {
         view.querySelector("form").onsubmit = (e) => {
           e.preventDefault();
@@ -694,8 +1212,15 @@
             notes.splice(i, 1);
             persist();
           };
-          p.append(b);
-          list.append(p);
+          let a = document.createElement("button");
+          a.textContent = "加入收藏夹";
+          a.onclick = () => {
+            let v = { id: "note" + x, t: x, kind: "随手记", lines: [x] };
+            if (!fav(v)) toggle(v);
+            else a.textContent = "已收藏";
+          };
+          p.append(a, b);
+          document.getElementById("list").append(p);
         });
       }
     }
