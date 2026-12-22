@@ -1489,15 +1489,77 @@
         ],
       };
     }
+    const fullStack = location.pathname === "/studio/index.html";
+    if (fullStack) {
+      const a = document.querySelector('a[href="review.html"]');
+      a.href = "/";
+    }
+    async function refine(button) {
+      const d = currentDraft();
+      if (
+        !d ||
+        !confirm(
+          "将当前标题、原稿和拍摄条件发送给 OpenAI，并把生成方案和原稿保存到本机数据库。可能产生 API 费用。继续吗？",
+        )
+      )
+        return;
+      button.disabled = true;
+      button.textContent = "正在逐句分析…";
+      const { id, title, body, brief } = d;
+      try {
+        const response = await fetch("/api/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "X-Studio": "1" },
+          body: JSON.stringify({ id, title, body, brief }),
+        });
+        const result = await response.json();
+        if (!response.ok)
+          throw Error(
+            typeof result.detail === "string"
+              ? result.detail
+              : "请检查稿件长度，原稿最多 12000 字",
+          );
+        if (page === 6 && currentDraft()?.id === id)
+          applyPlan({ ...result, id });
+        else {
+          d.plan = result;
+          persistDrafts();
+          if (page === 6) render(6);
+        }
+      } catch (e) {
+        alert(String(e));
+      } finally {
+        button.disabled = false;
+        button.textContent = "AI 逐句精修";
+      }
+    }
+    async function recover() {
+      try {
+        const response = await fetch("/api/scripts");
+        if (!response.ok) throw Error("无法读取本机数据库");
+        let count = 0;
+        for (const d of await response.json()) {
+          if (!drafts.some((x) => x.id === d.id)) {
+            drafts.push({ ...d, topic: 0 });
+            count++;
+          }
+        }
+        persistDrafts();
+        openDraft(selected || drafts[0]?.id || "");
+        alert("已从数据库补回 " + count + " 篇脚本，现有草稿保持不变。");
+      } catch (e) {
+        alert(String(e));
+      }
+    }
     function director() {
       let d = currentDraft(),
         tmp = JSON.parse(localStorage.yoyoScratch || "{}");
       return `<div class=row><h2>我的脚本</h2><button class=dark onclick="openDraft('')">＋ 新脚本</button></div>
-<div class=desk><aside><b>脚本夹 · ${drafts.length}</b>${drafts.map((x) => `<button class="pick ${selected === x.id ? "on" : ""}" onclick="openDraft('${x.id}')">${esc(x.title)}<br><span>${x.plan ? "已精修" : "原稿已保存"}</span></button>`).join("") || "<p>保存后，可以在这里找回原稿和精修结果。</p>"}</aside>
+<div class=desk><aside><b>脚本夹 · ${drafts.length}</b>${fullStack ? '<button onclick="recover()">从数据库恢复</button>' : ""}${drafts.map((x) => `<button class="pick ${selected === x.id ? "on" : ""}" onclick="openDraft('${x.id}')">${esc(x.title)}<br><span>${x.plan ? "已精修" : "原稿已保存"}</span></button>`).join("") || "<p>保存后，可以在这里找回原稿和精修结果。</p>"}</aside>
 <div>${
         writing
-          ? `<article><h3>这次想拍什么？</h3><form id=scriptForm><input name=heading placeholder="标题（可选）" maxlength=90 value="${esc(tmp.heading || "")}"><select name=category aria-label="分类">${topics.map((t, i) => `<option value="${i}" ${+tmp.category === i ? "selected" : ""}>${i ? t : "选择分类（可选）"}</option>`).join("")}</select><textarea required name=body rows=10 placeholder="把完整脚本贴在这里。可以保留对白、旁白和动作提示。">${esc(tmp.body || "")}</textarea><textarea rows=2 name=brief placeholder="拍摄条件（可选），例如一个人、手机拍、傍晚的咖啡店、30 秒">${esc(tmp.brief || "")}</textarea><p>仅保存在当前浏览器。精修需要外部助手。</p><button class=dark>保存原稿</button></form></article>`
-          : `<article><div class=row><span class=tag>${topics[d.topic] || "我的脚本"}</span><button onclick="reviseDraft()">另存修改版</button></div><h2>${esc(d.title)}</h2>${d.plan ? "<details><summary>查看保留的原稿</summary>" : ""}<div class=raw>${esc(d.body)}</div>${d.plan ? "</details>" : ""}<p class=raw>${esc(d.brief)}</p></article>${
+          ? `<article><h3>这次想拍什么？</h3><form id=scriptForm><input name=heading placeholder="标题（可选）" maxlength=90 value="${esc(tmp.heading || "")}"><select name=category aria-label="分类">${topics.map((t, i) => `<option value="${i}" ${+tmp.category === i ? "selected" : ""}>${i ? t : "选择分类（可选）"}</option>`).join("")}</select><textarea required name=body rows=10 placeholder="把完整脚本贴在这里。可以保留对白、旁白和动作提示。">${esc(tmp.body || "")}</textarea><textarea rows=2 name=brief placeholder="拍摄条件（可选），例如一个人、手机拍、傍晚的咖啡店、30 秒">${esc(tmp.brief || "")}</textarea><p>仅保存在当前浏览器。保存后可在本地完整版选择 AI 精修。</p><button class=dark>保存原稿</button></form></article>`
+          : `<article><div class=row><span class=tag>${topics[d.topic] || "我的脚本"}</span>${fullStack && !d.plan ? '<button class=dark onclick="refine(this)">AI 逐句精修</button>' : ""}<button onclick="reviseDraft()">另存修改版</button></div><h2>${esc(d.title)}</h2>${d.plan ? "<details><summary>查看保留的原稿</summary>" : ""}<div class=raw>${esc(d.body)}</div>${d.plan ? "</details>" : ""}<p class=raw>${esc(d.brief)}</p></article>${
               d.plan
                 ? `<div class=row><h2>逐句拍摄方案</h2><button onclick="toggle(projectItem(currentDraft()))">${fav(projectItem(d)) ? "★ 已收藏" : "☆ 收藏方案"}</button><button onclick="scheduleItem(projectItem(currentDraft()))">排进日历</button></div><p>${esc(d.plan.overview)}</p>${reviewTools(d)}${d.plan.rows
                     .map(
@@ -1519,7 +1581,7 @@
                           .join("")}</article>`,
                     )
                     .join("")}<p>${esc(d.plan.rights)}</p>`
-                : '<article class=shot><h3>等你通知我精修</h3><p>精修需要支持 WebMCP 的外部助手。精修后，这里会按台词列出机位、动作、背景、光线、配乐、音效时间点和剪映步骤。</p><button onclick="copyDraft(this)">复制原稿和拍摄条件</button></article>'
+                : '<article class=shot><h3>拍摄方案</h3><p>完整版可点击上方 AI 逐句精修，静态版需连接外部助手。精修后，这里会按台词列出机位、动作、背景、光线、配乐、音效时间点和剪映步骤。</p><button onclick="copyDraft(this)">复制原稿和拍摄条件</button></article>'
             }`
       }</div></div>`;
     }

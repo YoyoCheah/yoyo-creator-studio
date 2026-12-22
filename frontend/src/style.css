@@ -1,0 +1,156 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: #f6f6fa;
+  color: #252239;
+  font: 16px/1.6 system-ui;
+}
+main {
+  width: min(1060px, 93%);
+  margin: auto;
+  padding-bottom: 60px;
+}
+nav,
+header,
+.line,
+.tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+nav {
+  padding: 23px 0;
+}
+strong {
+  font-size: 21px;
+}
+i {
+  display: inline-block;
+  background: #28243a;
+  color: #bfff73;
+  padding: 0 13px;
+  border-radius: 12px;
+  font-size: 26px;
+}
+a {
+  color: #5c359c;
+  text-decoration: none;
+}
+header {
+  background: linear-gradient(110deg, #e1d7ff, #eee8ff);
+  padding: 32px;
+  border-radius: 22px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 6px 0;
+}
+h1 {
+  font-size: clamp(26px, 4vw, 40px);
+}
+h2 {
+  font-size: 30px;
+}
+small,
+p {
+  color: #615977;
+}
+button,
+select,
+input {
+  font: inherit;
+  background: white;
+  color: inherit;
+  padding: 10px 15px;
+  border: 1px solid #e3dfee;
+  border-radius: 12px;
+  cursor: pointer;
+}
+button {
+  background: #302642;
+  color: white;
+  border: 0;
+}
+button:disabled {
+  opacity: 0.55;
+}
+.tools {
+  justify-content: flex-start;
+  margin: 20px 0;
+}
+.tools button,
+.remove {
+  background: #ebe8f4;
+  color: #604b8b;
+}
+.tools .on {
+  background: #302642;
+  color: white;
+}
+section,
+form {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+article,
+form {
+  padding: 20px;
+  background: white;
+  border-radius: 18px;
+  margin-bottom: 15px;
+  overflow-wrap: anywhere;
+}
+form {
+  grid-template-columns: repeat(4, 1fr);
+}
+.long {
+  grid-column: 1/-1;
+}
+input {
+  display: block;
+  width: 100%;
+  cursor: text;
+}
+.empty {
+  text-align: center;
+  padding: 65px 10px;
+  color: #655f75;
+}
+.ai {
+  background: #e7f4db;
+}
+[role="alert"] {
+  color: #a02841;
+}
+@media (max-width: 680px) {
+  article,
+  header {
+    padding: 14px;
+  }
+  form {
+    grid-template-columns: 1fr 1fr;
+  }
+  section {
+    gap: 5px;
+  }
+  section article {
+    padding: 9px;
+  }
+  h2 {
+    font-size: 20px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tools > * {
+    padding: 8px;
+    font-size: 14px;
+  }
+}
