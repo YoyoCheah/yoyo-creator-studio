@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width, initial-scale=1"
+  /><title>Yoyo Creator Studio</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f6f6fa;
+      color: #202031;
+      font:
+        16px/1.65 system-ui,
+        sans-serif;
+    }
+    header {
+      background: white;
+      border-bottom: 1px solid #e7e6ee;
+    }
+    main,
+    nav {
+      max-width: 1160px;
+      margin: auto;
+      padding: 0 4%;
+    }
+    nav,
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    nav {
+      height: 78px;
+    }
+    b {
+      font-weight: 700;
+    }
+    strong {
+      font-size: 21px;
+      letter-spacing: -0.6px;
+    }
+    strong i {
+      display: inline-grid;
+      place-items: center;
+      background: #292537;
+      color: #c5fc72;
+      border-radius: 13px;
+      width: 40px;
+      height: 40px;
+      margin-right: 9px;
+      font-size: 26px;
+    }
+    button,
+    input {
+      font: inherit;
+      border: 0;
+      padding: 9px 16px;
+      border-radius: 12px;
+      background: #eeedf6;
+      color: inherit;
+    }
+    button {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover,
+    a:hover {
+      color: #7048d9;
+    }
+    button.on,
+    .dark {
+      background: #262436;
+      color: white;
+    }
+    small,
+    summary {
+      font-size: 14px;
+    }
+    small {
+      color: #656278;
+    }
+    #tabs {
+      display: flex;
+      gap: 6px;
+      overflow: auto;
+      padding: 22px 0;
+    }
+    #tabs button {
+      white-space: nowrap;
+      background: none;
+    }
+    #tabs .on {
+      background: #e6defe;
+      color: #5738ac;
+    }
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: #dcd2ff;
+      border-radius: 24px;
+      padding: 32px 4%;
+      isolation: isolate;
+    }
+    .hero svg {
+      position: absolute;
+      right: 2%;
+      height: 100%;
+      top: 0;
+      z-index: -1;
+    }
+    .hero small {
+      font-weight: 750;
+      color: #504078;
+      letter-spacing: 1px;
+    }
+    h1 {
+      font-size: clamp(27px, 3.4vw, 44px);
+      line-height: 1.22;
+      margin: 13px 0;
+    }
+    p {
+      margin: 8px 0 16px;
+      color: #535069;
+    }
+    h2 {
+      margin: 26px 0 14px;
+      font-size: 23px;
+    }
+    h3 {
+      margin: 9px 0;
+      font-size: 19px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    article,
+    details,
+    dialog {
+      background: white;
+      border: 1px solid #e8e7ef;
+      border-radius: 18px;
+      padding: 21px;
+      min-width: 0;
+    }
+    article {
+      display: flex;
+      flex-direction: column;
+    }
+    article p {
+      flex: 1;
+    }
+    a {
+      color: #6142bc;
+      text-underline-offset: 4px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      font-size: 16px;
+    }
+    details {
+      margin: 12px 0;
+    }
+    dialog {
+      width: min(530px, 94vw);
+      color: inherit;
+      padding: 28px;
+    }
+    dialog::backdrop {
+      background: #1e173566;
+    }
+    .tag {
+      background: #e9e2ff;
+      border-radius: 8px;
+      font-size: 14px;
+      padding: 4px 10px;
+    }
+    .grid article:nth-child(3n + 2) .tag {
+      background: #daf4d4;
+    }
+    .grid article:nth-child(3n) .tag {
+      background: #ffe3ce;
+    }
+    .star {
+      background: none;
+      font-size: 24px;
+      padding: 0 5px;
+      color: #704cca;
+    }
+    footer {
+      margin: 34px 0;
+      padding: 20px 0;
+      border-top: 1px solid #dedce9;
+    }
+    input {
+      max-width: 100%;
+      min-width: 0;
+      flex: 1;
+      background: white;
+      border: 1px solid #dbd9e6;
+    }
+    label {
+      display: block;
+      padding: 15px;
+      background: white;
+      border-radius: 12px;
+      margin-bottom: 7px;
+    }
+    input:checked + span {
+      text-decoration: line-through;
+      color: #787586;
+    }
+    input[type="checkbox"] {
+      accent-color: #7550ba;
+      margin-right: 13px;
+    }
+    button,
+    a {
+      touch-action: manipulation;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+      .hero svg {
+        width: 135px;
+        height: auto;
+        top: auto;
+        bottom: 0;
+        right: -10px;
+      }
+      .hero {
+        padding: 22px;
+      }
+      .hero p {
+        max-width: 75%;
+      }
+      nav small {
+        display: none;
+      }
+      #tabs button {
+        padding: 8px 10px;
+      }
+      nav {
+        height: 65px;
+      }
+      .row {
+        flex-wrap: wrap;
+      }
+      strong {
+        font-size: 19px;
+      }
+    }
+  </style>
+  <header>
+    <nav>
+      <strong><i>y</i>Yoyo Creator Studio</strong
+      ><small>马来西亚 · 学生创作者　 /　 2026.12.22 更新</small>
+    </nav>
+  </header>
+  <main>
+    <div id="tabs"></div>
+    <section id="view"></section>
+    <footer>Yoyo Creator Studio · Malaysia</footer>
+  </main>
+  <dialog id="modal"></dialog>
+  <template id="cover"
+    ><div class="hero">
+      <small>本周主打　 /　 30 秒真人口播</small>
+      <h1>没实习，简历写什么？</h1>
+      <p>把一份 group assignment，拍成有证据的项目经历。</p>
+      <button class="dark" onclick="show(0)">查看分镜脚本</button>
+      <svg viewBox="0 0 360 260" aria-hidden="true">
+        <defs>
+          <pattern id="g" width="24" height="24" patternUnits="userSpaceOnUse">
+            <path d="M24 0H0V24" stroke="#fff" fill="none" opacity=".55" />
+          </pattern>
+        </defs>
+        <circle cx="185" cy="130" r="127" fill="url(#g)" />
+        <g stroke="#252239" stroke-width="4" stroke-linejoin="round">
+          <g transform="rotate(10 180 130)">
+            <rect
+              x="112"
+              y="42"
+              width="167"
+              height="179"
+              rx="9"
+              fill="#282538"
+            />
+            <rect
+              x="105"
+              y="34"
+              width="167"
+              height="179"
+              rx="9"
+              fill="#fffdf5"
+            />
+            <path d="M130 64h114M130 81h81M130 98h102" stroke="#aba2d0" />
+            <path d="M150 19h72v27h-72z" fill="#baff63" />
+          </g>
+          <g transform="rotate(-10 147 154)">
+            <path d="M198 144l48-22v78l-48-22" fill="#baff63" />
+            <rect
+              x="50"
+              y="114"
+              width="153"
+              height="96"
+              rx="19"
+              fill="#282538"
+            />
+            <rect
+              x="45"
+              y="107"
+              width="153"
+              height="96"
+              rx="19"
+              fill="#a68afa"
+            />
+            <rect
+              x="61"
+              y="123"
+              width="94"
+              height="64"
+              rx="10"
+              fill="#29263d"
+            />
+            <path d="M99 138l28 17-28 17z" fill="#c6ff74" stroke="none" />
+            <circle cx="176" cy="131" r="8" fill="#ff805f" />
+          </g>
+          <path
+            d="M294 71q0 35-33 39 32 2 33 38 3-34 34-38-31-4-34-39ZM63 32q1 21-20 24 20 2 20 24 2-22 21-24-19-2-21-24Z"
+            fill="#c5ff69"
+          />
+        </g>
+      </svg></div
+  ></template>
+  <script>
+    const scripts = [
+      [
+        "实习口播",
+        "没实习，简历写什么？",
+        "把小组作业改成一条有证据的经历。",
+        "0–3 秒｜正脸举起空白简历。「没有 intern 过，experience 那栏真的要留白咩？」",
+        "3–21 秒｜切到打码的课堂报告。「先写清楚这是课程项目。比如你负责问卷，就写你怎么设计问题、整理答案，最后哪张图是你做的。人数翻回原档查，别靠猜。」",
+        "21–30 秒｜左右并排展示前后两版。「你负责做 slides 还是找资料？留言一个动作，我试着改给你看。」",
+      ],
+      [
+        "AI 学习",
+        "AI 面试官，先别给答案",
+        "用一条追问，找出回答里最空的那句话。",
+        "0–3 秒｜「每次讲到 teamwork，我就只会说我们配合得很好。」",
+        "3–18 秒｜录屏输入「模拟马来西亚实习面试，每次只问一题。听完我的回答，追问一个缺少证据的细节。」用虚构项目演示，遮掉个人资料。",
+        "18–28 秒｜「它问我意见不合时做了什么。啊，这才是我要练的那一句。」重录一次具体回答。",
+      ],
+      [
+        "校园好物",
+        "这本子能塞进通勤包吗？",
+        "用自己的包和笔，让观众看清尺寸和透墨。",
+        "0–3 秒｜固定机位拍拉链。「我的包已经有 laptop 了，还放得下这本吗？」",
+        "3–19 秒｜一镜到底装包、拉链，再用常用笔写一行，翻到背面迎光拍。「这支笔写完，背面是这样。」",
+        "19–26 秒｜按实测说能否拉上、是否透墨。「你上课用水笔还是荧光笔？」合作或佣金链接要清楚披露。",
+      ],
+      [
+        "生活 Vlog",
+        "下课到 LRT，还有几分钟？",
+        "从教室到站口，记录一次真实通勤。",
+        "0–4 秒｜拍下课时间。「如果最后一堂课迟放十分钟，我还赶得上吗？」",
+        "4–20 秒｜收包、等车、刷卡各留一秒原声。到站再看表，标真实耗时，避开路人正脸和固定行程。",
+        "20–30 秒｜「原来最久的是等车那段。下次我想试另一条路。」根据实拍改结论。",
+      ],
+      [
+        "成长记录",
+        "第一次敢在课后问问题",
+        "记录开口前后的一件小事。",
+        "0–3 秒｜「这句话我在座位上排练了三次。」",
+        "3–18 秒｜拍笔记里圈住的一行。「我先写下我懂的部分，再问 lecturer，我是从哪一步开始想错的？」",
+        "18–25 秒｜拍补上的笔记。「下次不等整理好整章才敢问了。」不录未经同意的对话。",
+      ],
+    ];
+    const refs = [
+      [
+        "12.20",
+        "寒假实习怎么找",
+        "7721352601019316379",
+        "从私信问题切入。可以把第一句换成「没有车，实习地点怎么筛？」",
+      ],
+      [
+        "12.20",
+        "接 offer 前的三个问题",
+        "7721347633561747626",
+        "把选择题拆成三张字幕卡，分别问通勤、工作内容和带教。",
+      ],
+      [
+        "12.19",
+        "大本放教室，小本随身带",
+        "7720928586978828515",
+        "文案把尺寸和使用场景配对。实拍时用同一个包测试两种尺寸。",
+      ],
+      [
+        "12.19",
+        "实习生的收尾感言",
+        "7720443382446977897",
+        "用同一问题串起不同回答。可邀请同学聊第一次交作业的失误。",
+      ],
+      [
+        "12.18",
+        "没经验，怎么拿第一份实习？",
+        "7720637326795649408",
+        "从招聘要求与新人经验的矛盾开场，再用一份课堂成果回应。",
+      ],
+      [
+        "12.18",
+        "按岗位整理校园经历",
+        "7720488735451729193",
+        "把同一场社团活动分别写给运营岗与设计岗，比较动词。",
+      ],
+    ];
+    const edits = [
+      [
+        "真人口播 · 关键词推近",
+        "导入正脸素材，分割并删掉长停顿。选中提问处，点菱形关键帧，起点缩放 100%，往后 0.3 秒调到 112%。在「文本」里识别字幕，手动校对 intern 和英文岗位名。",
+        "第 3 秒切简历时搜 click／鼠标单击。开头留干声，展示例子时淡入 Carefree。",
+        0,
+      ],
+      [
+        "AI 录屏 · 局部放大",
+        "主轨放口播，画中画加入脱敏录屏，裁掉账户栏。用矩形蒙版框住追问，拖动关键帧让问题移到画面中央。",
+        "输入时搜 typing／键盘，追问出现时切断音乐，留半秒静音。可用 Monkeys Spinning Monkeys。",
+        4,
+      ],
+      [
+        "实测带货 · 同屏对照",
+        "锁定机位拍两次，主轨放大本，画中画放小本。对齐拉链动作，选「蒙版」里的线性分割，旋转至竖直，左右标尺寸。翻页时恢复全屏原速。",
+        "拉链处保留实录，翻页缺声再搜 paper flip／翻书。用 Carefree，实测时降低配乐。",
+        2,
+      ],
+      [
+        "生活记录 · 声音先入",
+        "切出收包、站台、刷卡三段。选站台片段，提取音频并静音原轨，把声音向前移约 0.3 秒，接缝各加短淡化。",
+        "站台前搜 ambience／车站环境，刷卡点搜 beep／提示音。用 Carefree，报时前淡出。",
+        3,
+      ],
+      [
+        "成长口述 · 定格批注",
+        "在笔记特写上点「定格」，缩到 0.8 秒。加手绘圈贴纸，对齐圈画位置，缩短贴纸到定格结束。",
+        "圈出现时搜 pencil／铅笔划线。开口前暂停 Carefree，回到笔记再渐入。",
+        3,
+      ],
+    ];
+    let page = 0,
+      saved = JSON.parse(localStorage.yoyoSaved || "[]"),
+      notes = JSON.parse(localStorage.yoyoNotes || "[]");
+    const names = [
+        "本周精选",
+        "三平台观察",
+        "原创脚本",
+        "剪辑与音乐",
+        "拍摄日历",
+        "灵感库",
+      ],
+      link = (i) =>
+        '<a target="_blank" rel="noopener" href="https://www.douyin.com/video/' +
+        refs[i][2] +
+        '">抖音原帖 · ' +
+        refs[i][0] +
+        "</a>",
+      music =
+        '<h2>配乐来源</h2><article><b>Kevin MacLeod</b><p><a href="https://www.incompetech.com/music/royalty-free/index.html?isrc=USUAN1400037" target="_blank">Carefree</a>　校园日常与轻快演示<br><a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1400011" target="_blank">Monkeys Spinning Monkeys</a>　反差与尴尬停顿</p>以上是选曲建议，未核实原帖用曲。下载时核对曲页许可，按要求标注作者、作品、来源、许可链接和改动，保留授权记录。带货、广告、跨平台发布前分别确认地域、期限、投放及音效授权。剪映与 CapCut 素材权限可能不同，商用标记也有平台限制。<a target="_blank" href="https://www.capcut.com/clause/material-license-agreement">查看 CapCut 素材条款</a></article>';
+    function cards(ids) {
+      return (
+        "<div class=grid>" +
+        ids
+          .map(
+            (i) =>
+              `<article><div class=row><span class=tag>${scripts[i][0]}</span><button class=star aria-label="收藏或取消收藏" onclick="save(${i})">${saved.includes(i) ? "★" : "☆"}</button></div><h3>${scripts[i][1]}</h3><p>${scripts[i][2]}</p><button onclick="show(${i})">打开脚本</button></article>`,
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function save(i) {
+      saved = saved.includes(i) ? saved.filter((x) => x !== i) : [...saved, i];
+      localStorage.yoyoSaved = JSON.stringify(saved);
+      render(page);
+    }
+    function edit(i) {
+      let e = edits[i];
+      return (
+        "<h3>" +
+        e[0] +
+        "</h3><p>" +
+        e[1] +
+        "</p><p>" +
+        e[2] +
+        "</p>选题参考 · " +
+        link(e[3])
+      );
+    }
+    function show(i) {
+      let s = scripts[i];
+      modal.innerHTML =
+        "<div class=row><b>" +
+        s[0] +
+        '</b><button onclick="modal.close()">关闭</button></div><h2>' +
+        s[1] +
+        "</h2>" +
+        s
+          .slice(3)
+          .map((x) => "<p>" + x + "</p>")
+          .join("") +
+        "<button id=copy>复制口播与分镜</button>" +
+        edit(i) +
+        '<p><button onclick="modal.close();render(3)">查看曲源与授权</button></p>';
+      modal.showModal();
+      modal.scrollTop = 0;
+      document.querySelector("#copy").onclick = async (e) => {
+        let b = e.target;
+        try {
+          await navigator.clipboard.writeText(s.slice(3).join("\n"));
+          b.textContent = "已复制";
+        } catch {
+          b.textContent = "请长按文字复制";
+        }
+      };
+    }
+    function render(n) {
+      page = n;
+      tabs.innerHTML = names
+        .map(
+          (x, i) =>
+            `<button class="${i === n ? "on" : ""}" onclick="render(${i})">${x}</button>`,
+        )
+        .join("");
+      let intro =
+        "<h2>12 月 15–21 日 · 平台观察</h2><p>抖音有 6 条可核日期的样本，单帖热度未核实。小红书与 Reels 暂无可核实的同期原帖。</p>";
+      view.innerHTML = [
+        cover.innerHTML +
+          '<div class=row><h2>这周拍什么</h2><button onclick="render(2)">全部脚本</button></div>' +
+          cards([1, 2, 3]) +
+          intro +
+          '<button onclick="render(1)">看原帖与选题分析</button>',
+        intro +
+          "<p>2026 年，马来西亚时间。按原帖显示日期整理，未按热度排序。下方建议源于标题与公开文案，未核实视频逐帧剪法或账号表现。</p><div class=grid>" +
+          refs
+            .map(
+              (r, i) =>
+                "<article>" +
+                link(i) +
+                "<h3>" +
+                r[1] +
+                "</h3><p>" +
+                r[3] +
+                "</p></article>",
+            )
+            .join("") +
+          "</div><h2>待核实平台</h2><article>小红书 · 待查「大马大学生 实习简历」。原创试拍计划为三页笔记，依次放岗位要求、课堂证据、改写结果。<hr>Instagram Reels · 待查「Malaysia student commute」。原创试拍计划为 15 秒中英字幕通勤记录，保留刷卡原声。</article>",
+        "<h2>原创脚本 · 竖屏 9∶16</h2><p>拍摄前把示例换成自己的真实经历。点星号存入灵感库。</p>" +
+          cards([0, 1, 2, 3, 4]),
+        "<h2>剪映 / CapCut 实操</h2><p>按参考选题设计的原创剪法。功能名称随版本变化，音效可在「音频」中搜索。</p>" +
+          edits
+            .map(
+              (e, i) =>
+                "<details " +
+                (!i ? "open" : "") +
+                "><summary>" +
+                e[0] +
+                "</summary>" +
+                edit(i).split("</h3>")[1] +
+                "</details>",
+            )
+            .join("") +
+          music,
+        "<h2>12 月 21–27 日 · 拍摄日历</h2><p>本周建议安排，勾选记录保存在此浏览器。</p>" +
+          [
+            "整理课程项目，找出一份能公开展示的成果",
+            "录简历口播，遮住姓名和学号",
+            "剪字幕并发口播，置顶提问",
+            "录 AI 追问演示，复查隐私",
+            "拍通勤空镜和原声，剪 15 秒版",
+            "自然光下拍本子实测，检查合作披露",
+            "记录每条收藏、评论与完播数据，选一个问题续拍",
+          ]
+            .map(
+              (x, i) =>
+                `<label><input type=checkbox ${localStorage["day1221" + i] === "true" ? "checked" : ""} onchange="localStorage['day1221${i}']=this.checked"><span>周${"一二三四五六日"[i]}　12/${21 + i}　${x}</span></label>`,
+            )
+            .join(""),
+        '<h2>我的灵感库</h2><p>收藏和笔记只保存在当前浏览器。</p><form class=row><input required maxlength=300 placeholder="记下一个开场白或链接"><button class=dark>加入灵感</button></form><div id=list></div><h2>星标脚本</h2>' +
+          (saved.length
+            ? cards(saved)
+            : '<button onclick="render(2)">去收藏脚本</button>'),
+      ][n];
+      if (n === 5) {
+        view.querySelector("form").onsubmit = (e) => {
+          e.preventDefault();
+          let x = e.target.elements[0].value.trim();
+          if (x) {
+            notes.unshift(x);
+            persist();
+          }
+        };
+        notes.forEach((x, i) => {
+          let p = document.createElement("article");
+          p.style.overflowWrap = "anywhere";
+          p.textContent = x;
+          let b = document.createElement("button");
+          b.textContent = "移除";
+          b.onclick = () => {
+            notes.splice(i, 1);
+            persist();
+          };
+          p.append(b);
+          list.append(p);
+        });
+      }
+    }
+    function persist() {
+      localStorage.yoyoNotes = JSON.stringify(notes);
+      render(5);
+    }
+    render(0);
+  </script>
+</html>
