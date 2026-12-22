@@ -605,7 +605,6 @@
     </nav>
   </header>
   <main>
-    <a href="review.html">作品复盘 · Performance review</a>
     <div id="tabs"></div>
     <div id="filters" role="group" aria-label="按拍摄主题筛选"></div>
     <section id="view"></section>
@@ -1489,11 +1488,7 @@
         ],
       };
     }
-    const fullStack = location.pathname === "/studio/index.html";
-    if (fullStack) {
-      const a = document.querySelector('a[href="review.html"]');
-      a.href = "/";
-    }
+    const fullStack = location.pathname === "/studio/index.html" || document.documentElement.hasAttribute("data-full-stack");
     async function refine(button) {
       const d = currentDraft();
       if (

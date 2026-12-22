@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build && node studio-entry.mjs"
   },
   "dependencies": {
     "@types/react": "^19.3.4",

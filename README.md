@@ -84,7 +84,7 @@ npm --prefix frontend run build
 ./run-local.sh
 ```
 
-Open [Analytics](http://127.0.0.1:8740/) or [Studio](http://127.0.0.1:8740/studio/index.html). Stop with Ctrl+C. Later runs only need `./run-local.sh`. The local PGlite process stores its files under `local-db/.local-pg/` and uses loopback port 55439. Keep one instance running at a time.
+Open [Studio](http://127.0.0.1:8740/) to start with 今日灵感. The optional [analytics view](http://127.0.0.1:8740/analytics.html) is available only by direct URL. Stop with Ctrl+C. Later runs only need `./run-local.sh`. The local PGlite process stores its files under `local-db/.local-pg/` and uses loopback port 55439. Keep one instance running at a time.
 
 **Standard PostgreSQL.** Supply a `DATABASE_URL` environment variable for an existing dedicated database before starting. The launcher skips PGlite and creates the two tables if missing. The database role needs schema creation and read/write privileges. Use a separate empty database for tests. The embedded path was exercised locally. An external PostgreSQL deployment was not tested.
 
@@ -92,7 +92,7 @@ Open [Analytics](http://127.0.0.1:8740/) or [Studio](http://127.0.0.1:8740/studi
 
 ### Try it in five minutes
 
-1. Select Instagram Reels and 72 hours. Enter the two illustrative records above. Switch between saves and likes. The median save rate should be 1.4%.
+1. In the optional analytics view, select Instagram Reels and 72 hours. Enter the two illustrative records above. Switch between saves and likes. The median save rate should be 1.4%.
 2. Switch to 24 hours. Neither entry belongs to that group. Return to 72 hours and optionally request three creative experiments. Avoid mixing paid and organic posts.
 3. Open the production workspace, save a script and optionally choose AI 逐句精修. Check product claims, sound rights and time estimates yourself. The saved plan can be starred and scheduled.
 4. Delete the example observations before recording real work.
