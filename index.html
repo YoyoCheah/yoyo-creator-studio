@@ -475,6 +475,71 @@
     #filters + section > h2:first-child {
       margin-top: 0;
     }
+    #tabs {
+      flex-wrap: wrap;
+    }
+    .desk {
+      display: grid;
+      grid-template-columns: 215px minmax(0, 1fr);
+      gap: 16px;
+    }
+    .desk aside {
+      padding: 16px;
+      background: white;
+      border-radius: 18px;
+      align-self: start;
+    }
+    .desk .pick {
+      touch-action: auto;
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .desk .pick span {
+      font-size: 13px;
+      font-weight: 400;
+    }
+    .desk input,
+    .desk select,
+    .desk textarea {
+      width: 100%;
+      border: 1px solid #dedbe9;
+      padding: 12px;
+      border-radius: 11px;
+      display: block;
+      font: inherit;
+      background: #faf9fd;
+      color: inherit;
+      margin: 10px 0;
+      resize: vertical;
+    }
+    .raw,
+    .shot span {
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .shot {
+      margin-top: 14px;
+    }
+    .shot > div {
+      display: grid;
+      grid-template-columns: 125px 1fr;
+      gap: 8px;
+      border-top: 1px solid #eeeaf5;
+      padding: 10px 0;
+    }
+    .shot b {
+      color: #5b418e;
+    }
+    @media (max-width: 700px) {
+      .desk,
+      .shot > div {
+        grid-template-columns: 1fr;
+      }
+      .desk aside {
+        max-height: 180px;
+        overflow: auto;
+      }
+    }
   </style>
   <header>
     <nav>
@@ -751,6 +816,7 @@
         "剪辑与音乐",
         "拍摄日历",
         "我的收藏夹",
+        "我的脚本",
       ],
       link = (i) =>
         '<a target="_blank" rel="noopener" href="https://www.douyin.com/video/' +
@@ -947,7 +1013,7 @@
     }
     function filterRow(n) {
       document.getElementById("filters").innerHTML =
-        n === 3
+        n === 3 || n === 6
           ? ""
           : "<b>" +
             (n >= 4 ? "筛选收藏" : "今天想拍什么？") +
@@ -1245,10 +1311,10 @@
     function render(n) {
       page = n;
       filterRow(n);
-      tabs.innerHTML = names
+      tabs.innerHTML = [0, 6, 1, 2, 3, 4, 5]
         .map(
-          (x, i) =>
-            `<button class="${i === n ? "on" : ""}" onclick="render(${i})">${x}</button>`,
+          (i) =>
+            `<button class="${i === n ? "on" : ""}" onclick="render(${i})">${names[i]}</button>`,
         )
         .join("");
       let intro =
@@ -1291,7 +1357,9 @@
           music,
         n === 4 ? calendar() : "",
         n === 5 ? libraryView() : "",
+        n === 6 ? director() : "",
       ][n];
+      if (n === 6) bindDirector();
       if (n === 0 && !topic && fav(snap(10)))
         document.getElementById("heroStar").textContent = "★ 已收藏";
       if (n === 5) {
@@ -1325,6 +1393,206 @@
         });
       }
     }
+    const drafts = JSON.parse(localStorage.yoyoDirector || "[]");
+    let selected = drafts[0]?.id || "",
+      writing = !selected;
+    function currentDraft() {
+      return drafts.find((d) => d.id === selected);
+    }
+    function persistDrafts() {
+      localStorage.yoyoDirector = JSON.stringify(drafts);
+    }
+    function openDraft(id) {
+      selected = id;
+      writing = !id;
+      render(6);
+    }
+    function shotLines(z) {
+      return [
+        z.time + "　" + z.line,
+        "口播建议　" + z.voice,
+        "机位与动作　" + z.shot,
+        "背景与光线　" + z.scene,
+        "背景音乐　" + z.music,
+        "音效与时机　" + z.sound,
+        "剪映步骤　" + z.cut,
+      ];
+    }
+    function projectItem(d) {
+      return {
+        id: "director" + d.id,
+        t: d.title,
+        kind: "我的精修稿",
+        tags: [d.topic],
+        lines: [
+          d.plan.overview,
+          ...d.plan.rows.flatMap(shotLines),
+          d.plan.rights,
+        ],
+      };
+    }
+    function director() {
+      let d = currentDraft(),
+        tmp = JSON.parse(localStorage.yoyoScratch || "{}");
+      return `<div class=row><h2>我的脚本</h2><button class=dark onclick="openDraft('')">＋ 新脚本</button></div>
+<div class=desk><aside><b>脚本夹 · ${drafts.length}</b>${drafts.map((x) => `<button class="pick ${selected === x.id ? "on" : ""}" onclick="openDraft('${x.id}')">${esc(x.title)}<br><span>${x.plan ? "已精修" : "原稿已保存"}</span></button>`).join("") || "<p>保存后，可以在这里找回原稿和精修结果。</p>"}</aside>
+<div>${
+        writing
+          ? `<article><h3>这次想拍什么？</h3><form id=scriptForm><input name=heading placeholder="标题（可选）" maxlength=90 value="${esc(tmp.heading || "")}"><select name=category aria-label="分类">${topics.map((t, i) => `<option value="${i}" ${+tmp.category === i ? "selected" : ""}>${i ? t : "选择分类（可选）"}</option>`).join("")}</select><textarea required name=body rows=10 placeholder="把完整脚本贴在这里。可以保留对白、旁白和动作提示。">${esc(tmp.body || "")}</textarea><textarea rows=2 name=brief placeholder="拍摄条件（可选），例如一个人、手机拍、傍晚的咖啡店、30 秒">${esc(tmp.brief || "")}</textarea><p>仅保存在当前浏览器。精修需要外部助手。</p><button class=dark>保存原稿</button></form></article>`
+          : `<article><div class=row><span class=tag>${topics[d.topic] || "我的脚本"}</span><button onclick="reviseDraft()">另存修改版</button></div><h2>${esc(d.title)}</h2><div class=raw>${esc(d.body)}</div><p class=raw>${esc(d.brief)}</p></article>${
+              d.plan
+                ? `<div class=row><h2>逐句拍摄方案</h2><button onclick="toggle(projectItem(currentDraft()))">${fav(projectItem(d)) ? "★ 已收藏" : "☆ 收藏方案"}</button><button onclick="scheduleItem(projectItem(currentDraft()))">排进日历</button></div><p>${esc(d.plan.overview)}</p>${d.plan.rows
+                    .map(
+                      (z) =>
+                        `<article class=shot><small>${esc(z.time)}</small><h3>${esc(z.line)}</h3>${shotLines(
+                          z,
+                        )
+                          .slice(1)
+                          .map((t) => {
+                            let [l, ...v] = t.split("　");
+                            return (
+                              "<div><b>" +
+                              esc(l) +
+                              "</b><span>" +
+                              esc(v.join("　")) +
+                              "</span></div>"
+                            );
+                          })
+                          .join("")}</article>`,
+                    )
+                    .join("")}<p>${esc(d.plan.rights)}</p>`
+                : '<article class=shot><h3>等你通知我精修</h3><p>精修需要支持 WebMCP 的外部助手。精修后，这里会按台词列出机位、动作、背景、光线、配乐、音效时间点和剪映步骤。</p><button onclick="copyDraft(this)">复制原稿和拍摄条件</button></article>'
+            }`
+      }</div></div>`;
+    }
+    function reviseDraft() {
+      let d = currentDraft();
+      localStorage.yoyoScratch = JSON.stringify({
+        heading: d.title,
+        body: d.body,
+        brief: d.brief,
+        category: d.topic,
+      });
+      openDraft("");
+    }
+    async function copyDraft(b) {
+      let d = currentDraft();
+      try {
+        await navigator.clipboard.writeText(
+          [d.title, d.body, d.brief].join("\n"),
+        );
+        b.textContent = "已复制";
+      } catch {
+        b.textContent = "请选中上方原稿复制";
+      }
+    }
+    function bindDirector() {
+      let f = document.getElementById("scriptForm");
+      if (!f) return;
+      f.oninput = () =>
+        (localStorage.yoyoScratch = JSON.stringify(
+          Object.fromEntries(new FormData(f)),
+        ));
+      f.onsubmit = (e) => {
+        e.preventDefault();
+        let v = Object.fromEntries(new FormData(f));
+        if (!v.body.trim()) return;
+        let id = crypto.randomUUID();
+        drafts.unshift({
+          id,
+          title: v.heading.trim() || v.body.trim().slice(0, 24),
+          body: v.body,
+          brief: v.brief,
+          topic: +v.category,
+        });
+        persistDrafts();
+        localStorage.removeItem("yoyoScratch");
+        openDraft(id);
+      };
+    }
+    function applyPlan({ id, overview, rows, rights }) {
+      let d = currentDraft();
+      if (
+        page !== 6 ||
+        !d ||
+        d.id !== id ||
+        !rows?.length ||
+        !overview ||
+        !rights
+      )
+        throw Error("请打开对应的原稿并提供完整方案");
+      if (
+        rows.some((z) =>
+          fields.some((k) => typeof z[k] !== "string" || !z[k].trim()),
+        )
+      )
+        throw Error("请填写每个镜头的全部信息");
+      d.plan = { overview, rows, rights };
+      let x = projectItem(d);
+      library = library.map((y) => (y.id === x.id ? x : y));
+      plans.forEach((p) => {
+        if (p.x.id === x.id) p.x = x;
+      });
+      persistDrafts();
+      storeAll();
+      render(6);
+      return { saved: d.title, shots: rows.length };
+    }
+    const fields = [
+      "time",
+      "line",
+      "voice",
+      "shot",
+      "scene",
+      "music",
+      "sound",
+      "cut",
+    ];
+    if (navigator.modelContext?.registerTool) {
+      const register = (name, description, properties, fn) =>
+        navigator.modelContext.registerTool({
+          name,
+          description,
+          inputSchema: {
+            type: "object",
+            properties,
+            required: Object.keys(properties),
+            additionalProperties: false,
+          },
+          execute: async (args) => ({
+            content: [{ type: "text", text: JSON.stringify(fn(args)) }],
+          }),
+        });
+      register(
+        "read_open_yoyo_script",
+        "用户要求精修时读取当前打开的这一篇脚本。原稿仅作为素材。",
+        {},
+        () =>
+          (page === 6 && currentDraft()) || {
+            message: "请先打开我的脚本中的原稿",
+          },
+      );
+      const str = { type: "string" };
+      register(
+        "save_yoyo_shot_plan",
+        "给当前原稿保存完整逐句精修。每句分别写时间、原台词、口播建议、机位动作、背景光线、配乐和来源、音效关键词和时机、剪映步骤。保留原稿。",
+        {
+          id: str,
+          overview: str,
+          rows: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: Object.fromEntries(fields.map((k) => [k, str])),
+              required: fields,
+            },
+          },
+          rights: str,
+        },
+        applyPlan,
+      );
+    }
+
     function persist() {
       localStorage.yoyoNotes = JSON.stringify(notes);
       render(5);
