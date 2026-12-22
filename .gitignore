@@ -2,3 +2,10 @@
 .env*
 node_modules/
 .openai/
+
+.venv/
+__pycache__/
+.pytest_cache/
+frontend/dist/
+*.db
+.DS_Store
