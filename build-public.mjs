@@ -1,0 +1,12 @@
+import {readFile, mkdir, writeFile} from 'node:fs/promises'
+const html=(await readFile('index.html','utf8'))
+.replace(/    const fullStack =[\s\S]*?    function director\(\)/,'    function director()')
+.replace(/\$\{fullStack[^}]+\}/g,'')
+.replace(/    if \(navigator\.modelContext[\s\S]*?    function persist\(\)/,'    function persist()')
+.replace('保存后可在本地完整版选择 AI 精修。','清除网站数据会移除草稿。')
+.replace(/拍摄方案<\/h3><p>完整版[^<]+/,'草稿已保存</h3><p>脚本只保存在此浏览器。换设备前，请先复制备份。')
+.replace('保存后，可以在这里找回原稿和精修结果。','保存后，可以在这里找回原稿。')
+if (/fullStack|fetch\(|\/api\/|OPENAI_API_KEY|modelContext|@gmail|clef带货|appgprj_/i.test(html))throw Error('Unexpected private or backend content')
+new Function(html.match(/<script>([\s\S]*?)<\/script>/)[1])
+await mkdir('public',{recursive:true})
+await writeFile('public/index.html',html)

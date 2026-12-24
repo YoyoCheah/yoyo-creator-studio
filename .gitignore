@@ -10,3 +10,6 @@ frontend/dist/
 *.db
 .DS_Store
 .local-pg/
+
+.vercel/
+/public/

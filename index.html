@@ -1779,7 +1779,7 @@
     function director() {
       let d = currentDraft(),
         tmp = JSON.parse(localStorage.yoyoScratch || "{}");
-      return `<div class=row><h2>我的脚本</h2><button class=dark onclick="openDraft('')">＋ 新脚本</button></div>
+      return `${briefCheckPanel()}<div class=row><h2>我的脚本</h2><button class=dark onclick="openDraft('')">＋ 新脚本</button></div>
 <div class=desk><aside><b>脚本夹 · ${drafts.length}</b>${fullStack ? '<button onclick="recover()">从数据库恢复</button>' : ""}${drafts.map((x) => `<button class="pick ${selected === x.id ? "on" : ""}" onclick="openDraft('${x.id}')">${esc(x.title)}<br><span>${x.plan ? "已精修" : "原稿已保存"}</span></button>`).join("") || "<p>保存后，可以在这里找回原稿和精修结果。</p>"}</aside>
 <div>${
         writing
@@ -1985,10 +1985,39 @@
       );
     }
 
+const BRIEFCHECK_ORIGINS=['https://briefcheckapp.vercel.app']
+function validCampaignLink(raw){
+ try{const u=new URL(raw);return BRIEFCHECK_ORIGINS.includes(u.origin)&&/^\/deal\/[a-zA-Z0-9-]{1,80}$/.test(u.pathname)&&!u.search&&!u.hash?u.href:null}catch{return null}
+}
+function acceptBriefCheck(){
+ if(!location.hash.startsWith('#briefcheck='))return
+ try{
+ const raw=decodeURIComponent(location.hash.slice(12))
+ if(raw.length>16000)throw Error()
+ const v=JSON.parse(raw),back=validCampaignLink(v.returnUrl)
+ if(v.version!==1||!back||typeof v.body!=='string'||!v.body.trim()||v.body.length>12000)throw Error()
+ let d=drafts.find(x=>x.briefcheck===back&&x.body===v.body)
+ if(!d){d={id:crypto.randomUUID(),title:'BriefCheck · 合作脚本',body:v.body,brief:'从 BriefCheck 合作项目继续创作',topic:0,briefcheck:back};drafts.unshift(d);persistDrafts()}
+ history.replaceState(null,'',location.pathname+location.search+'#script')
+ selected=d.id;writing=false
+ }catch{history.replaceState(null,'',location.pathname+location.search);alert('未能读取 BriefCheck 稿件，请回到合作项目重新打开。')}
+}
+function briefCheckPanel(){
+ const d=currentDraft(),back=d?.briefcheck&&validCampaignLink(d.briefcheck)
+ return '<article class=shot><div class=row><b>BriefCheck · 合作管理</b><a href="'+(back||'https://briefcheckapp.vercel.app/')+'">'+(back?'返回这项合作':'打开 BriefCheck')+'</a></div><p>检查合作要求、费用和交付进度。</p>'+(back?'<button onclick="returnBriefCheck(this)">复制当前口播并返回合作</button>':'')+'</article>'
+}
+async function returnBriefCheck(button){
+ const d=currentDraft(),url=validCampaignLink(d?.briefcheck)
+ if(!url)return
+ const text=d.plan?d.plan.rows.map(x=>x.voice).join('\n\n'):d.body
+ try{await navigator.clipboard.writeText(text);location.assign(url)}catch{button.textContent='请先复制稿件，再点击返回合作'}
+}
+acceptBriefCheck()
+
     function persist() {
       localStorage.yoyoNotes = JSON.stringify(notes);
       render(5);
     }
-    render(0);
+    render(location.hash === "#script" ? 6 : 0);
   </script>
 </html>
